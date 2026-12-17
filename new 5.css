@@ -389,20 +389,21 @@ html:not([data-tv]) [data-ui='hero-dots'] {
 
 /* =====================================================================
    HERO IN "FOLLOWS SELECTED CARD IN THE CORNER" MODE
-   Each logo keeps its own proportions and is only scaled down to fit
-   inside a box, so it can't grow up into the top bar. Normal hero is
-   untouched, and the hero is no longer moved.
+   Every logo is scaled (up or down, proportions kept) to fill one box
+   anchored at the bottom-left, so it uses the available headroom and
+   never gets wider than the text column, which keeps it off the image.
+   Normal hero is untouched, and the hero is not moved.
    ===================================================================== */
 html:not([data-tv]) {
-  --nfx-follow-logo-w: 22rem; /* widest a logo may be */
-  --nfx-follow-logo-h: 14vh;  /* tallest a logo may be (lower = more room under the top bar) */
+  --nfx-follow-logo-w: 22rem; /* widest a logo may be (also capped by the text column) */
+  --nfx-follow-logo-h: 24vh;  /* tallest a logo may be: raise to use more headroom */
 }
 @media (min-width: 1024px) {
   html:not([data-tv])[data-nav='top'] [data-ui='hero'][data-follow] [data-ui='hero-logo'] {
-    width: auto !important;
-    height: auto !important;
-    max-width: min(var(--nfx-follow-logo-w), 100%) !important;
-    max-height: var(--nfx-follow-logo-h) !important;
+    width: min(var(--nfx-follow-logo-w), 100%) !important;
+    height: var(--nfx-follow-logo-h) !important;
+    max-width: 100% !important;
+    max-height: none !important;
     object-fit: contain;
     object-position: left bottom;
   }
