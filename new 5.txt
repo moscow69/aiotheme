@@ -1,0 +1,2081 @@
+/* =====================================================================
+   AIOSFLIX v1.4.0 – Netflix-style theme for the AIOStreams app
+   (web, desktop Windows/Mac, Android; on TVs it stays almost off)
+   ---------------------------------------------------------------------
+   Netflix-style home with a full-width hero and Top 10 rows with big
+   numbers, title pages in a centred window over the blurred home,
+   vertical episode list, clean Netflix-like player,
+   red #E50914.
+
+   HOW TO USE: Settings → Theme → "CSS from the community or an address".
+   Recommended: top navigation, autoplay trailers on.
+   TOP 10: the first two catalog rows of your home get the big numbers.
+   Put the catalogs you want (e.g. trending movies, trending shows) at
+   the top of your home rows in the app settings.
+   SWITCHES: copy this into your own "Custom CSS" and change the values:
+     :root {
+       --nfx-top10-rows: 2;  (0 off, 1 first row, 2 first two rows)
+       --nfx-modal: 1;       (1 window over blurred home, 0 full page)
+       --nfx-unwatched: 1;   (episode count on show posters)
+       --nfx-hero-lines: 4;  (overview lines in the home hero)
+       --nfx-live-row: 0;    (1 shows the live TV row on the home)
+     }
+   IF SOMETHING BREAKS: add ?safe to the app address.
+   The full-width hero and the window only apply with the top bar;
+   with sidebar or rail the app keeps its own layout.
+   Made entirely with AI (Claude), tested by hand on the real app.
+   ===================================================================== */
+
+/* ---------- Quick adjustments ---------- */
+:root {
+  --nfx-red: #e50914;
+  --nfx-bg: #141414;
+  --nfx-text-dim: #b3b3b3;
+
+  /* Items per row (lower = larger covers) */
+  --nfx-posters: 5.2;   /* phone */
+  --nfx-wides: 3.2;
+
+  /* Buttons: 4px = Netflix, 9999px = pills */
+  --nfx-btn-radius: 4px;
+  --nfx-card-radius: 6px;
+
+  /* Title window (desktop and landscape tablet) */
+  --nfx-modal-w: min(58rem, 92vw);
+  --nfx-modal-radius: 12px;
+  --nfx-modal-top: 6.5rem;          /* distance from top of window */
+  --nfx-content-start: 2.5rem;      /* app left margin with top bar */
+  --nfx-card: rgb(24 24 24 / 0.94); /* window background */
+  --nfx-behind-blur: 18px;          /* blur of home behind */
+  --nfx-behind-dim: 0.45;           /* brightness of home behind */
+
+  /* Full-width home hero banner (like Netflix) */
+  --nfx-hero-h: min(56.25vw, 90vh);  /* 16:9 of width, max 90% of screen */
+  --nfx-rows-overlap: 7rem;          /* how far the first row overlaps the bottom of the hero */
+
+  /* ---------- Switches (1 = on, 0 = off) ---------- */
+  /* Title page in a window over blurred home (1)
+     or full page like the original app (0) */
+  --nfx-modal: 1;
+  /* Live TV channels row on home */
+  --nfx-live-row: 0;
+  /* Unwatched episode count on show posters */
+  --nfx-unwatched: 1;
+  /* Overview lines in the home hero */
+  --nfx-hero-lines: 4;
+  /* Top 10 with giant numbers on the first home catalog rows:
+     0 = off, 1 = first row only, 2 = first and second (movies and shows) */
+  --nfx-top10-rows: 2;
+
+  /* Netflix red as accent color */
+  --color-brand-50: 255 241 242;
+  --color-brand-100: 255 224 226;
+  --color-brand-200: 255 194 198;
+  --color-brand-300: 250 140 146;
+  --color-brand-400: 242 72 80;
+  --color-brand-500: 229 9 20;
+  --color-brand-600: 193 7 17;
+  --color-brand-700: 159 6 14;
+  --color-brand-800: 131 5 12;
+  --color-brand-900: 100 4 9;
+  --color-brand-950: 60 2 5;
+  --radius: 6px;
+  --radius-md: 6px;
+}
+@media (min-width: 640px)  { html:not([data-tv]) { --nfx-posters: 4.3; --nfx-wides: 2.3; } }
+@media (min-width: 1024px) { html:not([data-tv]) { --nfx-posters: 5.3; --nfx-wides: 4.3; } }
+@media (min-width: 1400px) { html:not([data-tv]) { --nfx-posters: 6.3; --nfx-wides: 5.3; } }
+@media (min-width: 2000px) { html:not([data-tv]) { --nfx-posters: 7.3; --nfx-wides: 6.3; } }
+html[data-tv] { --nfx-posters: 7.3; --nfx-wides: 4.3; }
+
+/* White focus ring, like Netflix */
+html:not([data-tv]),
+html:not([data-tv]).dark {
+  --ring: #ffffff;
+}
+
+/* No scrollbars */
+html:not([data-tv]) { scrollbar-width: none; }
+html:not([data-tv]) ::-webkit-scrollbar { display: none; }
+
+/* =====================================================================
+   TOP BAR (desktop): text only, no pills, faded over hero
+   Recommended: Settings → Interface → top navigation, "Fade" style
+   ===================================================================== */
+html:not([data-tv]) [data-ui='top-tabs'] [data-ui='nav-item'] {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #e5e5e5 !important;
+  font-weight: 400;
+  padding-inline: 0.7rem;
+}
+html:not([data-tv]) [data-ui='top-tabs'] [data-ui='nav-item']:hover {
+  color: var(--nfx-text-dim) !important;
+}
+html:not([data-tv]) [data-ui='top-tabs'] [data-ui='nav-item'][aria-current='page'] {
+  color: #fff !important;
+  font-weight: 700;
+}
+html:not([data-tv]) [data-ui='top-tabs-pages'] [data-ui='nav-item']:not([aria-label]) > span:first-child {
+  display: none; /* hide icons, only when pages show labels */
+}
+/* Show only Home, Discover, Search, Live TV, and Downloads in the bar.
+   Other pages stay in the menu opened from the profile avatar. */
+html:not([data-tv]) [data-ui='top-tabs-pages'] [data-ui='nav-item']:is([data-name='favourites'], [data-name='calendar'], [data-name='activity'], [data-name='playlists'], [data-name='party']) {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='top-menu-page']:is([data-name='favourites'], [data-name='calendar'], [data-name='activity'], [data-name='playlists'], [data-name='party']) {
+  display: flex !important;
+}
+/* Profile avatar without grey circle around it */
+html:not([data-tv]) [data-ui='top-tabs-actions'] [data-ui='nav-item'] {
+  padding-inline: 0.25rem !important;
+}
+/* Pages right after the logo, on the left, like Netflix */
+html:not([data-tv]) [data-ui='top-tabs'] :has(> [data-ui='top-tabs-pages']) {
+  grid-template-columns: auto 1fr auto !important;
+}
+html:not([data-tv]) [data-ui='top-tabs'] [data-ui='top-tabs-pages'] {
+  justify-self: start;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* "Bar" style: black gradient instead of a solid bar */
+html:not([data-tv]) [data-ui='top-tabs'][data-style='bar'] > .glass-surface,
+html:not([data-tv]) [data-ui='top-tabs'][data-style='bar'] > * {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* "Back" arrow next to logo: hidden. Kept invisible because
+   clicking the backdrop uses it to close the title modal */
+html:not([data-tv]) [data-ui='top-history'] {
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html:not([data-tv]) [data-ui='top-history'] button {
+  visibility: hidden;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+html:not([data-tv]) [data-ui='top-history'] [data-name='back']::before {
+  visibility: visible;
+}
+
+/* Netflix-style profile menu: dark, thin border,
+   simple items that underline on hover */
+html:not([data-tv]) [data-ui='top-menu'] > div:first-child {
+  background: rgb(0 0 0 / 0.35) !important;
+}
+html:not([data-tv]) [data-ui='top-menu'] > div:last-child {
+  background: rgb(10 10 10 / 0.96) !important;
+  border: 1px solid rgb(255 255 255 / 0.15) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.9) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:not([data-tv]) [data-ui='top-menu'] > div:last-child > div {
+  padding: 0.5rem !important;
+  gap: 0 !important;
+  min-width: 15rem !important;
+}
+html:not([data-tv]) [data-ui='top-menu-profile'] {
+  border-radius: 4px !important;
+  font-weight: 700;
+}
+html:not([data-tv]) [data-ui='top-menu-page'] {
+  border-radius: 4px !important;
+  color: #e5e5e5 !important;
+  font-weight: 400 !important;
+  font-size: 0.95rem;
+  min-height: 2.6rem;
+}
+html:not([data-tv]) :is([data-ui='top-menu-page'], [data-ui='top-menu-profile']):is(:hover, :focus-visible) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html:not([data-tv]) [data-ui='top-menu-page'] svg {
+  color: #b3b3b3;
+  font-size: 1.15rem;
+}
+
+
+
+/* =====================================================================
+   BUTTONS
+   ===================================================================== */
+html:not([data-tv]) [data-ui='hero-action'],
+html:not([data-tv]) [data-ui='item-action'] {
+  border-radius: var(--nfx-btn-radius) !important;
+  font-weight: 700;
+}
+/* Play: solid white, black text */
+html:not([data-tv]) [data-ui='hero-action'][data-name='play'],
+html:not([data-tv]) [data-ui='item-action'][data-name='play'] {
+  background: #fff !important;
+  color: #000 !important;
+  border: none !important;
+}
+html:not([data-tv]) [data-ui='hero-action'][data-name='play']:hover,
+html:not([data-tv]) [data-ui='item-action'][data-name='play']:hover {
+  background: rgb(255 255 255 / 0.75) !important;
+}
+/* More info and text buttons (Trailer…): translucent grey */
+html:not([data-tv]) [data-ui='hero-action'][data-name='info'],
+html:not([data-tv]) [data-ui='item-action']:not([data-name='play']):not(.UI-IconButton__root) {
+  background: rgb(109 109 110 / 0.7) !important;
+  color: #fff !important;
+  border: none !important;
+}
+html:not([data-tv]) [data-ui='hero-action'][data-name='info']:hover,
+html:not([data-tv]) [data-ui='item-action']:not([data-name='play']):not(.UI-IconButton__root):hover {
+  background: rgb(109 109 110 / 0.45) !important;
+}
+/* Icon-only buttons (watchlist, watched, favourites…): circles like Netflix */
+html:not([data-tv]) :is([data-ui='item-action'], [data-ui='download-button']).UI-IconButton__root {
+  border-radius: 9999px !important;
+  background: rgb(42 42 42 / 0.6) !important;
+  border: 2px solid rgb(255 255 255 / 0.5) !important;
+  color: #fff !important;
+}
+html:not([data-tv]) :is([data-ui='item-action'], [data-ui='download-button']).UI-IconButton__root:is(:hover, [data-active]) {
+  border-color: #fff !important;
+}
+
+/* =====================================================================
+   STATIC BACKGROUND: a consistent dark gradient instead of changing
+   color per title (lighter on the app)
+   ===================================================================== */
+html:not([data-tv]) {
+  --nfx-page-bg:
+    radial-gradient(120% 80% at 0% 0%, rgb(125 14 22 / 0.38), rgb(0 0 0 / 0) 60%),
+    radial-gradient(110% 75% at 100% 100%, rgb(70 22 55 / 0.32), rgb(0 0 0 / 0) 60%),
+    #0e0e10;
+}
+html:not([data-tv]) [data-ui='art-wash'] {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='page-background'] {
+  background: var(--nfx-page-bg) !important;
+}
+
+/* No parallax effect (image scrolling at half speed):
+   on rounded banner, title modal, and blurred background page */
+@media (min-width: 1024px) {
+  html:not([data-tv]) :is([data-ui='hero-backdrops'], [data-ui='item-backdrop']) {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* =====================================================================
+   HOME: FULL-WIDTH NETFLIX-STYLE HERO BANNER
+   Image fills the viewport edge-to-edge under the top bar and fades into
+   the page background at the bottom; the first row overlaps it.
+   ===================================================================== */
+@media (min-width: 1024px) {
+  html:not([data-tv])[data-nav='top'] [data-ui='hero']:not([data-follow]) {
+    height: var(--nfx-hero-h) !important;
+    width: 100vw !important;
+    margin-inline-start: calc(-1 * var(--nfx-content-start)) !important;
+  }
+  /* Full-width artwork */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'] [data-ui='backdrop-frame'] {
+    max-width: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  /* Fade only at the bottom into the page background */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'] [data-ui='hero-art'] {
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 38%) !important;
+    mask-image: linear-gradient(to top, transparent 0, #000 38%) !important;
+  }
+  /* Left-side vignette like Netflix for logo and overview legibility */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'] [data-ui='hero-shade'][data-name='side'] {
+    background: linear-gradient(77deg, rgb(0 0 0 / 0.75) 0%, rgb(0 0 0 / 0.35) 35%, rgb(0 0 0 / 0) 70%) !important;
+    /* fades at bottom with the artwork: no hard bottom edge */
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 38%) !important;
+    mask-image: linear-gradient(to top, transparent 0, #000 38%) !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'] [data-ui='hero-shade'][data-name='bottom'] {
+    display: none !important;
+  }
+  /* Hero trailer fills the entire banner */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero-trailer'] {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto !important;
+  }
+  /* Logo, overview, and buttons aligned with rows, above the first row */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+    inset-inline-start: 0 !important;
+    max-width: min(66rem, 54vw) !important; /* wider, lower overview */
+    padding: 0 0 calc(var(--nfx-rows-overlap) + 3.5rem) var(--nfx-content-start) !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='hero-logo'] {
+    width: clamp(15rem, 28vw, 38rem) !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 30vh !important;
+    object-position: left bottom;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='hero-overview'] {
+    font-size: clamp(1rem, 1.15vw, 1.45rem) !important;
+    line-height: 1.4;
+    display: -webkit-box !important;
+    -webkit-line-clamp: var(--nfx-hero-lines) !important;
+    line-clamp: var(--nfx-hero-lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: none !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='hero-action'] {
+    height: auto !important;
+    padding: 0.6em 1.9em 0.6em 1.5em !important;
+    font-size: clamp(1rem, 1.15vw, 1.45rem) !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='hero-action'] svg {
+    font-size: 1.5em;
+  }
+  /* First row overlaps the bottom of the hero */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'] ~ [data-ui='home-rows'] {
+    margin-top: calc(-1 * var(--nfx-rows-overlap));
+    padding-top: 0 !important;
+  }
+}
+html:not([data-tv]) [data-ui='hero-logo'] {
+  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.55));
+}
+html:not([data-tv]) [data-ui='hero-title'] {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+html:not([data-tv]) [data-ui='hero-overview'] {
+  color: #fff !important;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+html:not([data-tv]) [data-ui='hero-meta'] {
+  font-weight: 500;
+  color: #e5e5e5 !important;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+}
+/* Hero score styled as a small badge */
+html:not([data-tv]) [data-ui='hero-meta'] [data-ui='score'] {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 4px;
+  padding: 0 0.4em;
+}
+html:not([data-tv]) [data-ui='hero-dots'] {
+  display: none;
+}
+
+/* =====================================================================
+   HOME: top two catalog rows first, then "Continue Watching" and "Upcoming"
+   ===================================================================== */
+@media all {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] {
+    display: flex !important;
+    flex-direction: column;
+    gap: clamp(1.5rem, 2.5vw, 2.5rem);
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > * {
+    order: 4;
+    margin-top: 0 !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) {
+    order: 1;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) {
+    order: 2;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > [data-row='live'] {
+    order: 3;
+  }
+}
+/* Switch: live TV channels row on home */
+@container style(--nfx-live-row: 0) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > [data-row='live'] {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   ROWS: matching left/right margins (home and modals) and breathing room
+   around covers so scaled cards don't get clipped
+   ===================================================================== */
+@media (min-width: 1024px) {
+  /* Row title and arrows: anchored at right edge, above covers */
+  html:not([data-tv]) [data-ui='media-row'] [class*='lg:-me-10'][class*='pe-4'] {
+    margin-inline-end: 0 !important;
+    padding-inline-end: 0 !important;
+    position: relative;
+    z-index: 2;
+  }
+  html:not([data-tv]) [data-ui='media-row']:not([data-row='seasons']) .UI-Carousel__content {
+    padding: 1.1rem 0 1.1rem 0.525rem !important;
+    margin: -1.1rem 0 -1.1rem -0.9rem !important;
+  }
+  html:not([data-tv]) [data-ui='media-row'][data-row='seasons'] .UI-Carousel__content {
+    margin-inline-end: 0 !important;
+  }
+}
+
+/* =====================================================================
+   HOVER EFFECTS
+   ===================================================================== */
+@media (hover: hover) and (min-width: 1024px) {
+  /* Entire hero is clickable: opens modal like "More info" */
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info']::after {
+    content: '';
+    position: absolute;
+    top: -200vh;
+    bottom: -20rem;
+    left: -20rem;
+    right: -400vw;
+  }
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='play'] {
+    position: relative;
+    z-index: 1;
+  }
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info'] {
+    position: static !important;
+  }
+  /* "More info" covers the whole hero, so its button color stays fixed;
+     hovering subtly brightens the hero artwork instead */
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info'],
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info']:hover {
+    background: rgb(109 109 110 / 0.7) !important;
+  }
+  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-art'] {
+    transition: filter 0.4s ease;
+  }
+  html:not([data-tv]) [data-ui='hero']:hover [data-ui='hero-art'] {
+    filter: brightness(1.1);
+  }
+  /* Posters: slight scale with white border. Wide cards have no
+     scale-only effect: the app's preview card already opens over them */
+  html:not([data-tv]) [data-ui='poster-card-image'] {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  /* Wide cards: lift with white border; the app preview opens
+     like on other rows (1.4.0: removed block that hid it during hover
+     and revealed it later) */
+  html:not([data-tv]) [data-ui='wide-card-image'] {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  html:not([data-tv]) [data-ui='wide-card']:is(:hover, :focus-visible, :focus-within:has(:focus-visible)) [data-ui='wide-card-image'] {
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 18px 34px -12px rgb(0 0 0 / 0.9);
+  }
+  html:not([data-tv]) [data-ui='poster-card']:is(:hover, :focus-visible, :focus-within:has(:focus-visible)) [data-ui='poster-card-image'] {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 16px 34px -10px rgb(0 0 0 / 0.9);
+  }
+  /* Preview card opening over cover: fades and pops in */
+  html:not([data-tv]) :is([data-ui='card-preview'], [data-ui='open-card']) {
+    animation: nfx-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes nfx-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* =====================================================================
+   ROWS AND COVERS: fewer items per row, larger size
+   ===================================================================== */
+html:not([data-tv]) [data-ui='media-row'][data-shape='poster'] [data-ui='media-row-item'] {
+  flex: 0 0 calc(100% / var(--nfx-posters)) !important;
+  max-width: none !important;
+}
+html:not([data-tv]) [data-ui='media-row'][data-shape='wide'] [data-ui='media-row-item'] {
+  flex: 0 0 calc(100% / var(--nfx-wides)) !important;
+  max-width: none !important;
+}
+html:not([data-tv]) [data-ui='home-rows'] > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 2.5rem !important;
+}
+html:not([data-tv]) [data-ui='media-row-title'] {
+  font-size: clamp(1.15rem, 1.3vw, 1.7rem) !important;
+  font-weight: 700 !important;
+  color: #e5e5e5;
+}
+html:not([data-tv]) [data-ui='media-row-title'] a > span {
+  display: none; /* hide "Movies"/"Shows" next to title */
+}
+html:not([data-tv]) [data-ui='poster-card-image'],
+html:not([data-tv]) [data-ui='wide-card-image'],
+html:not([data-tv]) [data-ui='episode-image'],
+html:not([data-tv]) [data-ui='card-preview'],
+html:not([data-tv]) [data-ui='open-card'] {
+  border-radius: var(--nfx-card-radius) !important;
+  --tw-ring-color: transparent;
+}
+html:not([data-tv]) [data-ui='poster-card-title'],
+html:not([data-tv]) [data-ui='wide-card-title'] {
+  color: #e5e5e5;
+  font-weight: 500;
+}
+html:not([data-tv]) [data-ui='poster-card-subtitle'],
+html:not([data-tv]) [data-ui='wide-card-subtitle'] {
+  color: var(--nfx-text-dim);
+}
+html:not([data-tv]) [data-ui='card-preview'] {
+  background: #181818 !important;
+  box-shadow: 0 18px 40px -8px rgb(0 0 0 / 0.9) !important;
+}
+html:not([data-tv]) [data-ui='card-preview-title'] {
+  font-weight: 700;
+}
+html:not([data-tv]) [data-ui='progress-bar'] {
+  background: rgb(128 128 128 / 0.55) !important;
+  height: 5px !important; /* 1.4.0: thicker bar, like Netflix */
+}
+html:not([data-tv]) [data-ui='progress-bar-fill'] {
+  background: var(--nfx-red) !important;
+}
+/* Unwatched episode count: small and understated */
+html:not([data-tv]) [data-ui='unwatched-count'] {
+  background: rgb(0 0 0 / 0.7) !important;
+  color: #fff !important;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  font-size: 0.68rem !important;
+  font-weight: 600;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* =====================================================================
+   TITLE PAGE – shared styles across devices
+   ===================================================================== */
+html:not([data-tv]) [data-ui='item-logo'] {
+  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.5));
+}
+html:not([data-tv]) [data-ui='item-title'] {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+html:not([data-tv]) [data-ui='item-meta'] {
+  color: var(--nfx-text-dim) !important;
+  font-weight: 500;
+}
+html:not([data-tv]) [data-ui='item-meta'] [data-name='year'] {
+  color: #46d369;
+  font-weight: 700;
+}
+/* Age rating: single border box (the app's own) */
+html:not([data-tv]) [data-ui='item-meta'] [data-name='age-rating'] > span {
+  border-color: rgb(255 255 255 / 0.5) !important;
+  color: #fff;
+}
+html:not([data-tv]) [data-ui='overview'] {
+  color: #fff;
+}
+html:not([data-tv]) [data-ui='item-genre'] {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #fff !important;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+html:not([data-tv]) [data-ui='item-genre']:not(:last-child)::after {
+  content: '•';
+  margin-inline: 0.5rem;
+  color: #646464;
+}
+/* Ratings: all addon ratings as compact labels */
+html:not([data-tv]) :is([data-ui='item-meta'], [data-ui='hero-meta']) [data-ui='score'] {
+  font-weight: 600;
+}
+/* Hide app separators and draw them before each visible item
+   so a hidden item takes its bullet with it */
+html:not([data-tv]) :is([data-ui='hero-meta'], [data-ui='item-meta'], [data-ui='card-preview-meta']) > [data-ui='meta-separator'] {
+  display: none !important;
+}
+html:not([data-tv]) :is([data-ui='hero-meta'], [data-ui='item-meta'], [data-ui='card-preview-meta']) > [data-name] ~ [data-name]::before {
+  content: '•';
+  margin-inline-end: 0.625rem;
+  color: #6b6b6b;
+  font-weight: 400;
+}
+html:not([data-tv]) [data-ui='section-title'] {
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+}
+html:not([data-tv]) [data-ui='season-pill'][data-selected] {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+/* =====================================================================
+   TITLE PAGE – centered modal window over blurred home
+   Non-TV screens at least 1024px wide
+   ===================================================================== */
+@container style(--nfx-modal: 1) {
+@media (min-width: 1024px) {
+  /* Behind the modal: the page you came from, never another title modal.
+     If coming from a similar title, keep home behind. */
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)) [data-page][data-back-to]:not([data-page='item']),
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)):has([data-page='item'][data-back-to]) [data-page='home'].invisible {
+    visibility: visible !important;
+    content-visibility: visible !important;
+    opacity: 1 !important;
+    position: fixed !important;
+    inset: 0 !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+    z-index: -5;
+    pointer-events: none;
+    transform: none !important;
+    filter: blur(var(--nfx-behind-blur)) brightness(var(--nfx-behind-dim));
+  }
+  /* Keep the background page at its scroll position (don't jump to top hero).
+     The app stores scroll position in data-back-y; reading it via CSS
+     works on Chromium engines (Windows, Android, Chrome/Edge).
+     Unsupported browsers ignore the rule and keep default behavior. */
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)) [data-page][data-back-to]:not([data-page='item']) {
+    --nfx-back-y: attr(data-back-y px, 0px);
+  }
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)) [data-page][data-back-to]:not([data-page='item']) > * {
+    translate: 0 calc(var(--nfx-back-y, 0px) * -1);
+  }
+  /* While trailer plays, keep backdrop unchanged and punch a cutout
+     where the header sits so the player underneath shows through */
+  html:not([data-tv])[data-nav='top']:has([data-ui='item-trailer']):has([data-page='item']:not(.invisible)) [data-page][data-back-to]:not([data-page='item']),
+  html:not([data-tv])[data-nav='top']:has([data-ui='item-trailer']):has([data-page='item']:not(.invisible)):has([data-page='item'][data-back-to]) [data-page='home'].invisible {
+    clip-path: polygon(evenodd,
+      0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50vw - var(--nfx-modal-w) / 2) var(--nfx-modal-top),
+      calc(50vw + var(--nfx-modal-w) / 2) var(--nfx-modal-top),
+      calc(50vw + var(--nfx-modal-w) / 2) calc(var(--nfx-modal-top) + var(--nfx-modal-w) * 0.5625),
+      calc(50vw - var(--nfx-modal-w) / 2) calc(var(--nfx-modal-top) + var(--nfx-modal-w) * 0.5625),
+      calc(50vw - var(--nfx-modal-w) / 2) var(--nfx-modal-top));
+    /* same cutout with rounded top corners matching the modal
+       (where supported), so the trailer doesn't bleed past edges */
+    clip-path: shape(evenodd from 0 0,
+      hline to 100%, vline to 100%, hline to 0, close,
+      move to calc(50vw - var(--nfx-modal-w) / 2 + var(--nfx-modal-radius)) var(--nfx-modal-top),
+      hline to calc(50vw + var(--nfx-modal-w) / 2 - var(--nfx-modal-radius)),
+      arc to calc(50vw + var(--nfx-modal-w) / 2) calc(var(--nfx-modal-top) + var(--nfx-modal-radius)) of var(--nfx-modal-radius) cw,
+      vline to calc(var(--nfx-modal-top) + var(--nfx-modal-w) * 0.5625),
+      hline to calc(50vw - var(--nfx-modal-w) / 2),
+      vline to calc(var(--nfx-modal-top) + var(--nfx-modal-radius)),
+      arc to calc(50vw - var(--nfx-modal-w) / 2 + var(--nfx-modal-radius)) var(--nfx-modal-top) of var(--nfx-modal-radius) cw,
+      close);
+  }
+  /* Disable title page entry transform that would shift the backdrop */
+  html:not([data-tv])[data-nav='top'] [data-page='item'] {
+    transform: none !important;
+  }
+
+  /* The modal window */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] {
+    width: var(--nfx-modal-w);
+    max-width: 100%;
+    margin-top: calc(var(--nfx-modal-top) - var(--top-bar, 0px));
+    margin-bottom: 3rem;
+    margin-left: max(0px, calc((100vw - var(--nfx-modal-w)) / 2 - var(--nfx-content-start)));
+    margin-right: 0;
+    border-radius: var(--nfx-modal-radius);
+    overflow: clip;
+    /* transparent at top so the player underneath draws the trailer */
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--nfx-modal-w) * 0.3),
+      var(--nfx-card) calc(var(--nfx-modal-w) * 0.5625)
+    );
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 40px 90px -20px rgb(0 0 0 / 0.95);
+  }
+  html:not([data-tv]) [data-ui='item-poster'] {
+    display: none !important;
+  }
+  /* Rows inside the modal are narrower: fewer items per row */
+  html:not([data-tv]) [data-ui='item-page'] {
+    --nfx-posters: 3.4;
+    --nfx-wides: 2.3;
+  }
+
+  /* Cleaner, more compact modal */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-body'] > * + * {
+    margin-top: 2.25rem !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] :is([data-ui='external-links'], [data-ui='item-actions-divider']) {
+    display: none !important;
+  }
+  /* Tagline: small, italic, below the logo */
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='item-tagline'] {
+    font-style: italic;
+    color: #b3b3b3 !important;
+    font-size: 1rem !important;
+  }
+  /* "Details" at the bottom of the modal, like Netflix's "About [Title]" */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-body'] {
+    display: flex !important;
+    flex-direction: column;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-body'] > [data-ui='section'][data-name='details'] {
+    order: 10;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-body'] > [data-ui='section'][data-name='details'] [data-ui='section-title'] {
+    font-size: 1.25rem !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-details'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.6rem 2.5rem !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-detail'] {
+    display: flex;
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-detail'] dt {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: 0.9rem !important;
+    color: #777 !important;
+    flex: none;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-detail'] dt::after {
+    content: ':';
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-detail'] dd {
+    margin: 0 !important;
+    font-size: 0.9rem !important;
+    color: #e5e5e5;
+  }
+  /* Seasons: a compact row of pills, no season posters */
+  html:not([data-tv]) [data-ui='item-page'] [data-row='seasons'] [data-ui='media-row-item'] {
+    flex: 0 0 auto !important;
+    max-width: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster'] :is([data-focus-frame], [data-ui='season-indicator']) {
+    display: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster'] {
+    padding: 0.4rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster'] > * {
+    margin: 0 !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster']:hover {
+    border-color: #fff;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster'][data-selected] {
+    background: #fff;
+    border-color: #fff;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-name'] {
+    color: #fff !important;
+    font-weight: 600;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-ui='season-poster'][data-selected] [data-ui='season-name'] {
+    color: #000 !important;
+  }
+
+  /* Only essential buttons: play, trailer, watched, favourites, download */
+  html:not([data-tv]) [data-ui='item-action']:is([data-name='random'], [data-name='party'], [data-name='play-on'], [data-name='drop'], [data-name='rating'], [data-name='add-to-playlist']) {
+    display: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-actions'] > :not([data-ui='item-action'], [data-ui='download-button']):not(:has([data-name='play'])):not(:has([data-ui='item-action']:not([data-name='random'], [data-name='party'], [data-name='play-on'], [data-name='drop'], [data-name='rating'], [data-name='add-to-playlist']), [data-ui='download-button'])) {
+    display: none !important;
+  }
+
+  /* Rows (cast, episodes, similar) with matching left/right margins */
+
+  /* Cast: small avatars and name only */
+  html:not([data-tv]) [data-ui='item-page'] :is([data-row='cast'], [data-row='crew']) [data-ui='media-row-item'] {
+    flex: 0 0 6.25rem !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] :is([data-row='cast'], [data-row='crew']) [data-ui='person-card-image'] {
+    width: 4.25rem !important;
+    height: 4.25rem !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row='cast'] [data-ui='person-card-role'] {
+    display: none;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row='crew'] [data-ui='person-card-role'] {
+    font-size: 0.72rem;
+    color: #8c8c8c;
+  }
+  html:not([data-tv]) [data-ui='item-page'] :is([data-row='cast'], [data-row='crew']) [data-ui='person-card-name'] {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Clicking blurred backdrop = Back.
+     Uses the Back button next to the logo (desktop and Android apps).
+     Remove this block if clicking INSIDE the modal navigates back. */
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)) [data-ui='item-page'] {
+    position: relative;
+    z-index: 41;
+  }
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)):not(:has([data-page='item'][data-back-to])) [data-ui='top-history'] [data-name='back']::before,
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)):has([data-page='item'][data-back-to]) [data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='home']::before,
+  /* In browser the app lacks the Back button (browser has its own):
+     clicking outside returns to Home */
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)):not(:has([data-ui='top-history'])) [data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='home']::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: calc(100vh + 20rem);
+    z-index: -1;
+    cursor: default;
+  }
+  /* Cover preview popups stay above the modal */
+  html:not([data-tv]) [data-ui='card-preview'] {
+    z-index: 60 !important;
+  }
+
+  /* 16:9 header with title artwork */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-backdrop'] {
+    top: 0 !important;
+    left: 0;
+    right: 0;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%) !important;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%) !important;
+    -webkit-mask-composite: source-over !important;
+    mask-composite: add !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-backdrop'] [data-ui='backdrop-frame'] {
+    max-width: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-backdrop-shade'] {
+    display: none;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-page'] [data-ui='item-body'] {
+    padding-top: 36% !important;
+    padding-inline: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+
+  /* Autoplay trailer sits in the modal header */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer'] {
+    top: var(--nfx-modal-top) !important;
+    left: calc(50vw - var(--nfx-modal-w) / 2) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--nfx-modal-w);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--nfx-modal-radius) var(--nfx-modal-radius) 0 0;
+    overflow: hidden;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer'] > div:first-child {
+    display: none; /* hide side vignette meant for fullscreen */
+  }
+
+  /* "Now playing" hint + trailer controls button */
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] {
+    padding: 1rem 1.25rem !important;
+    align-items: center !important;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] [data-name='playing'] p {
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] button[data-name='controls'] {
+    order: 3;
+    flex-direction: row !important;
+    gap: 0.4rem;
+    font-size: 0 !important;
+    padding: 0.45rem 0.9rem !important;
+    border-radius: 9999px !important;
+    background: rgb(42 42 42 / 0.7) !important;
+    border: 2px solid rgb(255 255 255 / 0.5);
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] button[data-name='controls']:hover {
+    border-color: #fff;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] button[data-name='controls'] svg {
+    font-size: 1.1rem;
+  }
+  html:not([data-tv])[data-nav='top'] [data-ui='item-trailer-hint'] button[data-name='controls']::after {
+    content: 'Trailer a schermo intero';
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+}
+
+/* =====================================================================
+   TV (Samsung, LG, Android TV): full-screen pages like Netflix for TV,
+   without heavy visual effects
+   ===================================================================== */
+html[data-tv] [data-ui='item-logo'],
+html[data-tv] [data-ui='hero-logo'] {
+  filter: none;
+}
+html[data-tv] [data-ui='hero-overview'],
+html[data-tv] [data-ui='hero-meta'] {
+  text-shadow: none;
+}
+html[data-tv] [data-ui='item-poster'] {
+  display: none !important;
+}
+html[data-tv] [data-focus='own']:focus-visible [data-focus-frame],
+html[data-tv] [data-ui='hero-action']:focus-visible,
+html[data-tv] [data-ui='item-action']:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   PLAYER like Netflix: scrub bar and remaining time on the same row,
+   play, ±10s, volume, and title below; next episode, episodes,
+   audio/subtitles, versions, and fullscreen on the right
+   ===================================================================== */
+html:not([data-tv]) [data-ui='player-controls'] {
+  --control: 3.5rem;
+  --icon: 2.05rem;
+  --title: 1.3rem;
+  --time: 1.1rem;
+}
+@media (min-width: 1600px) {
+  html:not([data-tv]) [data-ui='player-controls'] {
+    --control: 4rem;
+    --icon: 2.35rem;
+    --title: 1.5rem;
+    --time: 1.25rem;
+  }
+}
+html:not([data-tv]) [data-ui='player-button'] {
+  color: #fff !important;
+  transition: transform 0.15s ease !important;
+}
+@media (hover: hover) {
+  html:not([data-tv]) [data-ui='player-button']:hover {
+    background: transparent !important;
+    transform: scale(1.15);
+  }
+}
+html:not([data-tv]) [data-ui='player-button']:is([data-name='previous'], [data-name='chapters'], [data-name='speed'], [data-name='fit'], [data-name='statistics'], [data-name='party'], [data-name='mini-player'], [data-name='lock'], [data-name='picture-in-picture'], [data-name='quality']) {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='player-clock'] {
+  display: none;
+}
+html:not([data-tv]) [data-ui='player-top-bar'] {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0)) !important;
+}
+html:not([data-tv]) [data-ui='player-bottom-bar'] {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.3) 60%, rgb(0 0 0 / 0)) !important;
+}
+html:not([data-tv]) [data-ui='seek-bar-track'] {
+  height: 6px !important;
+  background: rgb(255 255 255 / 0.28) !important;
+}
+html:not([data-tv]) [data-ui='seek-bar']:hover [data-ui='seek-bar-track'] {
+  height: 9px !important;
+}
+html:not([data-tv]) [data-ui='seek-bar-buffered'] {
+  background: rgb(255 255 255 / 0.45) !important;
+}
+/* No yellow chapter segments for intro/outro on seek bar */
+html:not([data-tv]) [data-ui='seek-bar-segment'] {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='seek-bar-tooltip'] {
+  font-weight: 700;
+}
+html:not([data-tv]) [data-ui='seek-bar-thumbnail'] {
+  border: 2px solid #fff !important;
+  border-radius: 6px !important;
+  box-shadow: 0 12px 30px -8px rgb(0 0 0 / 0.9) !important;
+}
+html:not([data-tv]) [data-ui='seek-bar-progress'] {
+  background: var(--nfx-red) !important;
+}
+html:not([data-tv]) [data-ui='seek-bar-thumb'] {
+  background: var(--nfx-red) !important;
+  width: 1.3rem !important;
+  height: 1.3rem !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+html:not([data-tv]) [data-ui='player-time'] {
+  color: #fff !important;
+  font-weight: 600;
+}
+/* Second count inside ±10 seek arrows (like Netflix).
+   If your seek interval setting differs from 10s, update '10' here. */
+html:not([data-tv]) [data-ui='player-button']:is([data-name='back'], [data-name='forward']) {
+  position: relative;
+}
+html:not([data-tv]) [data-ui='player-button']:is([data-name='back'], [data-name='forward'])::after {
+  content: '10';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 0.06em;
+  font-size: calc(var(--icon, 1.5rem) * 0.36);
+  font-weight: 800;
+  pointer-events: none;
+}
+/* Bold white title */
+html:not([data-tv]) [data-ui='player-title'] [data-name='name'] {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+html:not([data-tv]) [data-ui='player-title'] [data-name='detail'] {
+  color: #e5e5e5 !important;
+}
+/* Volume: red level, white thumb */
+html:not([data-tv]) [data-ui='volume-level'] {
+  background: var(--nfx-red) !important;
+}
+html:not([data-tv]) [data-ui='volume-thumb'] {
+  background: #fff !important;
+}
+/* Slightly wider spacing between right-side buttons */
+html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child > div:last-child {
+  gap: 0.4rem !important;
+}
+html:not([data-tv]) [data-ui='player-time'] > span {
+  display: none; /* show single timestamp: click to toggle remaining time */
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* Time readout to the right of the seek bar */
+  html:not([data-tv]) [data-ui='player-bottom-bar']:has(> [data-ui='seek-bar']) {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    align-items: center;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > [data-ui='seek-bar'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > [data-ui='player-info'] {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 !important;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar']:has(> [data-ui='seek-bar']) > :last-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.4rem;
+  }
+  html:not([data-tv]) [data-ui='player-info'] > :not([data-ui='player-time']) {
+    display: none;
+  }
+  /* Extra padding around controls */
+  html:not([data-tv]) [data-ui='player-bottom-bar'] {
+    padding: 4rem 2rem calc(1.25rem + env(safe-area-inset-bottom)) !important;
+  }
+  html:not([data-tv]) [data-ui='player-top-bar'] {
+    padding-inline: 2rem !important;
+  }
+  /* Control row: push next episode button to the right */
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child > div:first-child {
+    display: contents !important;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child > [data-ui='volume'] {
+    order: 1;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child [data-ui='player-button'][data-name='next'] {
+    order: 2;
+    margin-inline-start: auto;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child > div:last-child {
+    order: 3;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > :last-child:has([data-name='next']) > div:last-child {
+    margin-inline-start: 0;
+  }
+  /* Keep volume slider visible so title can sit beside it */
+  html:not([data-tv]) [data-ui='volume'] > div:last-child {
+    width: 6rem !important;
+  }
+  /* Title at bottom-left, beside volume, on a single line */
+  html:not([data-tv]) [data-ui='player-title'] {
+    position: fixed;
+    left: calc(2rem + 4 * var(--control) + 1rem + 6rem + 1.5rem);
+    bottom: calc(1.25rem + var(--control) / 2 + env(safe-area-inset-bottom));
+    transform: translateY(50%);
+    max-width: 38vw;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+  html:not([data-tv]) [data-ui='player-title'] [data-name='name'] {
+    font-weight: 700;
+  }
+  /* Above bottom bar gradient so it isn't darkened */
+  html:not([data-tv]) [data-ui='player-title'] {
+    z-index: 30;
+  }
+  html:not([data-tv]) [data-ui='player-title'] [data-name='detail'] {
+    font-size: 0.9em !important;
+    color: #d2d2d2 !important;
+  }
+}
+
+/* Loading cover: single red spinner on black, like Netflix */
+html:not([data-tv]) [data-ui='player-cover'] {
+  background: #000 !important;
+}
+html:not([data-tv]) [data-ui='player-cover-image'],
+html:not([data-tv]) [data-ui='player-cover-logo'],
+html:not([data-tv]) [data-ui='player-cover-title'],
+html:not([data-tv]) [data-ui='player-cover-detail'],
+html:not([data-tv]) [data-ui='player-cover-bar'],
+html:not([data-tv]) [data-ui='player-cover-status'] {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='player-cover']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+  border-radius: 50%;
+  border: 4px solid rgb(229 9 20 / 0.2);
+  border-top-color: var(--nfx-red);
+  animation: nfx-spin 0.9s linear infinite;
+}
+html:not([data-tv]) [data-ui='player-cover'][data-hidden]::after {
+  animation: none;
+  opacity: 0;
+}
+@keyframes nfx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pause screen: "You're watching" header like Netflix */
+html:not([data-tv]) [data-ui='pause-screen'] > div:last-child::before {
+  content: 'Stai guardando';
+  display: block;
+  color: var(--nfx-text-dim);
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+html:not([data-tv]) [data-ui='pause-logo'] {
+  max-height: 22vh !important;
+  max-width: min(100%, 32rem) !important;
+}
+/* Full overview in a wider container */
+html:not([data-tv]) [data-ui='pause-screen'] > div:last-child {
+  max-width: min(46rem, 48vw) !important;
+}
+html:not([data-tv]) [data-ui='pause-screen'] > div:last-child::before {
+  font-size: 1.4rem;
+}
+html:not([data-tv]) [data-ui='pause-overview'] {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: #e5e5e5 !important;
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html:not([data-tv]) [data-ui='pause-episode'] {
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+/* =====================================================================
+   PLAYER: skip intro, next episode, episodes, audio/subtitles menu
+   ===================================================================== */
+/* "Skip intro / credits": style the button, not the wrapper */
+html:not([data-tv]) [data-ui='skip-segment'] {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+html:not([data-tv]) [data-ui='skip-segment'] button {
+  background: rgb(42 42 42 / 0.65) !important;
+  border: 2px solid rgb(255 255 255 / 0.8) !important;
+  color: #fff !important;
+  border-radius: 4px !important;
+  font-weight: 700 !important;
+  font-size: 1.1rem !important;
+  height: auto !important;
+  padding: 0.7rem 1.5rem !important;
+  box-shadow: none !important;
+  transition: background 0.2s, color 0.2s;
+}
+html:not([data-tv]) [data-ui='skip-segment'] button:hover,
+html:not([data-tv]) [data-ui='skip-segment'] button:focus-visible {
+  background: #fff !important;
+  color: #000 !important;
+}
+/* Position higher when controls are visible, above the enlarged bar */
+html:not([data-tv]) [data-ui='skip-segment'][data-visible] {
+  bottom: calc(10rem + env(safe-area-inset-bottom)) !important;
+}
+
+/* Next episode: compact horizontal card, thumbnail on left,
+   red countdown bar, positioned above controls when visible */
+html:not([data-tv]) [data-ui='next-episode-card'] {
+  display: grid !important;
+  grid-template-columns: 11rem 1fr;
+  width: max-content !important; /* fit content so "Hide" isn't clipped */
+  min-width: 30rem;
+  max-width: min(38rem, 100vw - 4rem) !important;
+  inset-inline-end: 2rem !important;
+  background: rgb(20 20 20 / 0.96) !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.95) !important;
+  transition: bottom 0.3s ease !important;
+}
+html:not([data-tv]) [data-ui='player-controls'][data-visible] ~ [data-ui='next-episode-card'] {
+  bottom: calc(10rem + env(safe-area-inset-bottom)) !important;
+}
+html:not([data-tv]) [data-ui='next-episode-image'] {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  object-fit: cover;
+  border-radius: 0 !important;
+}
+html:not([data-tv]) [data-ui='next-episode-card'] > div:not([data-ui]) {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0.85rem 1rem !important;
+}
+html:not([data-tv]) [data-ui='next-episode-card'] > div:not([data-ui]) > * + * {
+  margin-top: 0.6rem !important;
+}
+html:not([data-tv]) [data-ui='next-episode-action'][data-name='play'] {
+  background: #fff !important;
+  color: #000 !important;
+  border-radius: var(--nfx-btn-radius) !important;
+  font-weight: 700 !important;
+}
+html:not([data-tv]) [data-ui='next-episode-card'] > div:not([data-ui]) > div:last-child {
+  flex-wrap: nowrap;
+}
+html:not([data-tv]) [data-ui='next-episode-action'] {
+  white-space: nowrap;
+}
+html:not([data-tv]) [data-ui='next-episode-action'][data-name='hide'] {
+  flex: none;
+  background: transparent !important;
+  color: #b3b3b3 !important;
+  border: 0 !important;
+}
+html:not([data-tv]) [data-ui='next-episode-action'][data-name='hide']:hover {
+  color: #fff !important;
+}
+html:not([data-tv]) [data-ui='next-episode-countdown'] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 3px !important;
+}
+html:not([data-tv]) [data-ui='next-episode-countdown'] > div {
+  background: var(--nfx-red) !important;
+}
+/* Player episodes drawer */
+html:not([data-tv]) [data-ui='dialog'][data-name='episodes'] [data-ui='player-episode'] {
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+html:not([data-tv]) [data-ui='dialog'][data-name='episodes'] [data-ui='player-episode']:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+html:not([data-tv]) [data-ui='dialog'][data-name='episodes'] [data-ui='player-episode'][data-current] {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 3px 0 0 var(--nfx-red);
+}
+/* Audio and subtitles menus: dark, compact, bold active selection */
+html:not([data-tv]) [data-ui='player-menu'] {
+  background: rgb(24 24 24 / 0.97) !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 8px !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:not([data-tv]) [data-ui='player-menu-item'] {
+  color: #b3b3b3 !important;
+}
+html:not([data-tv]) [data-ui='player-menu-item']:hover {
+  color: #fff !important;
+  background: rgb(255 255 255 / 0.08) !important;
+}
+html:not([data-tv]) [data-ui='player-menu-item'][data-selected] {
+  color: #fff !important;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   SEARCH AND CATALOGS
+   ===================================================================== */
+html:not([data-tv]) [data-ui='search-input'] {
+  background: rgb(0 0 0 / 0.55) !important;
+  border: 1px solid rgb(255 255 255 / 0.6) !important;
+  border-radius: 4px !important;
+}
+html:not([data-tv]) [data-ui='search-input']:focus-within {
+  border-color: #fff !important;
+}
+@media (hover: hover) and (min-width: 1024px) {
+  html:not([data-tv]) [data-ui='card-grid'] [data-ui='poster-card']:hover [data-ui='poster-card-image'] {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 16px 34px -10px rgb(0 0 0 / 0.9);
+  }
+}
+
+/* =====================================================================
+   SUBTITLES ON SAMSUNG TV (rendered by the page there)
+   white, with shadow and no black box, like Netflix
+   ===================================================================== */
+html:not([data-tv])[data-host='tizen'] [data-ui='player-subtitle'],
+html:not([data-tv])[data-host='tizen'] [data-ui='player-subtitle'] * {
+  background: transparent !important;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 0 4px #000, 0 2px 3px #000, 0 0 10px rgb(0 0 0 / 0.8);
+}
+
+/* Next episode: white play button */
+html:not([data-tv]) [data-ui='next-episode-action'][data-name='play'] {
+  background: #fff !important;
+  color: #000 !important;
+  border-radius: var(--nfx-btn-radius) !important;
+}
+
+/* Modals (versions, trailers…) */
+html:not([data-tv]) .UI-Modal__content {
+  border-radius: 10px;
+  background-color: #181818;
+}
+
+
+/* =====================================================================
+   VERTICAL EPISODE LIST (show modal, like Netflix)
+   left thumbnail, title/duration and synopsis below, under overview
+   ===================================================================== */
+@media (min-width: 1024px) {
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] .UI-Carousel__innerContent {
+    flex-direction: column;
+    transform: none !important;
+    margin-top: 0.5rem !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='media-row-item'] {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* no side arrows: list scrolls with the page */
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] .UI-Carousel__root > div:not(.UI-Carousel__content) > div:last-child > :not([data-ui='media-row-action']) {
+    display: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card'] {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card']:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card'] > * {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card'] > :first-child {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-radius: 6px !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card'] > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-synopsis'] {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0.4rem !important;
+    color: #b3b3b3 !important;
+    -webkit-line-clamp: 3;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-title'] {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row^='episodes:'] [data-ui='episode-card'][data-highlighted] {
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 3px 0 0 var(--nfx-red);
+  }
+}
+
+/* =====================================================================
+   ANIMATED MODAL OPEN: window scales in and backdrop blurs
+   ===================================================================== */
+@container style(--nfx-modal: 1) {
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-tv])[data-nav='top'] [data-page='item']:not(.invisible) [data-ui='item-page'] {
+    animation: nfx-modal-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)) [data-page][data-back-to]:not([data-page='item']),
+  html:not([data-tv])[data-nav='top']:has([data-page='item']:not(.invisible)):has([data-page='item'][data-back-to]) [data-page='home'].invisible {
+    animation: nfx-blur-in 0.45s ease both;
+  }
+}
+}
+@keyframes nfx-modal-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 14px;
+  }
+}
+@keyframes nfx-blur-in {
+  from {
+    filter: blur(0) brightness(1);
+  }
+}
+
+/* =====================================================================
+   ITALIAN: fixes for two inaccurate app translations
+   ("Trasmetti" → "Cast", "Rilasciato" → "Uscita")
+   ===================================================================== */
+html:not([data-tv])[lang^='it'] [data-row='cast'] [data-ui='media-row-title'] {
+  font-size: 0 !important;
+}
+html:not([data-tv])[lang^='it'] [data-row='cast'] [data-ui='media-row-title']::before {
+  content: 'Cast';
+  font-size: clamp(1.15rem, 1.3vw, 1.7rem);
+}
+html:not([data-tv])[lang^='it'] [data-ui='item-page'] [data-row='cast'] [data-ui='media-row-title']::before {
+  font-size: 1.45rem;
+}
+html:not([data-tv])[lang^='it'] [data-ui='item-detail'][data-name='released'] dt {
+  font-size: 0 !important;
+}
+html:not([data-tv])[lang^='it'] [data-ui='item-detail'][data-name='released'] dt::before {
+  content: 'Uscita';
+  font-size: 0.9rem;
+}
+html:not([data-tv])[lang^='it'] [data-ui='item-detail'][data-name='released'] dt::after {
+  font-size: 0.9rem;
+}
+
+/* =====================================================================
+   LOADING: dark skeleton placeholders with a sliding sheen
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tv]) .UI-Skeleton__root {
+    animation: nfx-shimmer 1.4s linear infinite !important;
+    background: linear-gradient(100deg, #1c1c1c 30%, #2a2a2a 50%, #1c1c1c 70%) !important;
+    background-size: 250% 100% !important;
+  }
+}
+@keyframes nfx-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* =====================================================================
+   TOAST NOTIFICATIONS AND CONFIRMATION DIALOGS
+   ===================================================================== */
+html:not([data-tv]) [data-sonner-toast] {
+  background: rgb(20 20 20 / 0.97) !important;
+  border: 1px solid rgb(255 255 255 / 0.14) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.9) !important;
+  color: #fff !important;
+}
+html:not([data-tv]) .UI-Modal__content {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.95);
+}
+
+
+/* =====================================================================
+   NARROW WINDOW AND PHONE: keep only essential action buttons here too
+   (play, trailer, watched, favourites, download)
+   ===================================================================== */
+html:not([data-tv]) [data-ui='item-action']:is([data-name='random'], [data-name='party'], [data-name='play-on'], [data-name='drop'], [data-name='rating'], [data-name='add-to-playlist']) {
+  display: none !important;
+}
+html:not([data-tv]) [data-ui='item-actions'] > :not([data-ui='item-action'], [data-ui='download-button']):not(:has([data-name='play'])):not(:has([data-ui='item-action']:not([data-name='random'], [data-name='party'], [data-name='play-on'], [data-name='drop'], [data-name='rating'], [data-name='add-to-playlist']), [data-ui='download-button'])) {
+  display: none !important;
+}
+
+/* Profile menu: show only the profile name below it, without "AIOStreams" */
+html:not([data-tv]) [data-ui='top-menu'] span.block + span.block {
+  display: none !important;
+}
+
+/* =====================================================================
+   SEARCH like Netflix: large input and grid results
+   ===================================================================== */
+@media (min-width: 1024px) {
+  html:not([data-tv]) div.max-w-xl:has([data-ui='search-input']),
+  html:not([data-tv]) :is([data-ui='search-suggestions'], [data-ui='search-history'], [data-ui='search-link']) {
+    max-width: min(56rem, 100%) !important;
+  }
+  html:not([data-tv]) [data-ui='search-input'] {
+    font-size: 1.2rem !important;
+    min-height: 3.4rem;
+  }
+  /* movies, shows, and collections: wrap all covers into a grid, no arrows */
+  html:not([data-tv]) [data-ui='search-results'] :is([data-row='search:movies'], [data-row='search:shows'], [data-row='search:collections']) .UI-Carousel__innerContent {
+    flex-wrap: wrap;
+    row-gap: 1.6rem;
+    transform: none !important;
+  }
+  html:not([data-tv]) [data-ui='search-results'] :is([data-row='search:movies'], [data-row='search:shows'], [data-row='search:collections']) .UI-Carousel__root > div:not(.UI-Carousel__content) > div:last-child > :not([data-ui='media-row-action']) {
+    display: none !important;
+  }
+}
+
+
+/* =====================================================================
+   TOP 10 like Netflix: oversized stroked numbers beside covers,
+   up to 10 items. Applies to the first home catalog row(s)
+   (whichever catalog you place first in app settings): reordering
+   the top catalog automatically updates Top 10.
+   Controlled by --nfx-top10-rows at the top of the file.
+   ===================================================================== */
+@container style(--nfx-top10-rows: 1) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) {
+    counter-reset: nfx-top;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item'] {
+    flex-basis: calc(100% / (var(--nfx-posters) * 0.7)) !important;
+    padding-inline-start: calc(100% / (var(--nfx-posters) * 0.7) * 0.42) !important;
+    position: relative;
+    counter-increment: nfx-top;
+    container-type: inline-size;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(n+11 of [data-ui='media-row-item']) {
+    /* hidden but kept in track at zero width: row scrolling
+       (arrows and drag) still measures its end accurately */
+    flex: 0 0 0px !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    container-type: normal;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -0.06em;
+    z-index: 0;
+    font-size: 170cqw;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.1em;
+    color: var(--nfx-bg);
+    -webkit-text-stroke: max(3px, 1.4cqw) #6b6b6b;
+    paint-order: stroke fill;
+    pointer-events: none;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item']) {
+    /* 10 has two digits: slightly wider slot, like on Netflix */
+    flex-basis: calc(100% / (var(--nfx-posters) * 0.7) * 1.2) !important;
+    padding-inline-start: calc(100% / (var(--nfx-posters) * 0.7) * 0.62) !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item'])::before {
+    letter-spacing: -0.14em;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(1 of [data-ui='media-row-item'])::before { content: '1'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(2 of [data-ui='media-row-item'])::before { content: '2'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(3 of [data-ui='media-row-item'])::before { content: '3'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(4 of [data-ui='media-row-item'])::before { content: '4'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(5 of [data-ui='media-row-item'])::before { content: '5'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(6 of [data-ui='media-row-item'])::before { content: '6'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(7 of [data-ui='media-row-item'])::before { content: '7'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(8 of [data-ui='media-row-item'])::before { content: '8'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(9 of [data-ui='media-row-item'])::before { content: '9'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item'])::before { content: '10'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='media-row-item'] > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+@container style(--nfx-top10-rows: 2) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) {
+    counter-reset: nfx-top;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item'] {
+    flex-basis: calc(100% / (var(--nfx-posters) * 0.7)) !important;
+    padding-inline-start: calc(100% / (var(--nfx-posters) * 0.7) * 0.42) !important;
+    position: relative;
+    counter-increment: nfx-top;
+    container-type: inline-size;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(n+11 of [data-ui='media-row-item']) {
+    /* hidden but kept in track at zero width: row scrolling
+       (arrows and drag) still measures its end accurately */
+    flex: 0 0 0px !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    container-type: normal;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -0.06em;
+    z-index: 0;
+    font-size: 170cqw;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.1em;
+    color: var(--nfx-bg);
+    -webkit-text-stroke: max(3px, 1.4cqw) #6b6b6b;
+    paint-order: stroke fill;
+    pointer-events: none;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item']) {
+    /* 10 has two digits: slightly wider slot, like on Netflix */
+    flex-basis: calc(100% / (var(--nfx-posters) * 0.7) * 1.2) !important;
+    padding-inline-start: calc(100% / (var(--nfx-posters) * 0.7) * 0.62) !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item'])::before {
+    letter-spacing: -0.14em;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(1 of [data-ui='media-row-item'])::before { content: '1'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(2 of [data-ui='media-row-item'])::before { content: '2'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(3 of [data-ui='media-row-item'])::before { content: '3'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(4 of [data-ui='media-row-item'])::before { content: '4'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(5 of [data-ui='media-row-item'])::before { content: '5'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(6 of [data-ui='media-row-item'])::before { content: '6'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(7 of [data-ui='media-row-item'])::before { content: '7'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(8 of [data-ui='media-row-item'])::before { content: '8'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(9 of [data-ui='media-row-item'])::before { content: '9'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item']:nth-child(10 of [data-ui='media-row-item'])::before { content: '10'; }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='media-row-item'] > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+
+/* Switch: unwatched episode badge on posters off */
+@container style(--nfx-unwatched: 0) {
+  html:not([data-tv]) [data-ui='unwatched-count'] {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   HOVER PREVIEW like Netflix: image on top, dark band below with
+   logo, metadata, and genres
+   ===================================================================== */
+html:not([data-tv]) :is([data-ui='card-preview'], [data-ui='open-card']) .bg-gradient-to-t + :has(> [data-ui^='card-preview-']) {
+  padding: 0 1.1rem 1rem !important;
+}
+html:not([data-tv]) :is([data-ui='card-preview'], [data-ui='open-card']) .bg-gradient-to-t:has(+ * > [data-ui^='card-preview-']) {
+  background: linear-gradient(to top, #181818 0%, #181818 28%, rgb(24 24 24 / 0.75) 45%, rgb(24 24 24 / 0) 70%) !important;
+}
+html:not([data-tv]) [data-ui='card-preview-logo'] {
+  max-height: 3.2rem !important;
+  max-width: 55% !important;
+  margin-bottom: 0.35rem;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6));
+}
+html:not([data-tv]) [data-ui='card-preview-meta'] {
+  font-size: 0.85rem !important;
+  color: #fff !important;
+  font-weight: 500;
+}
+html:not([data-tv]) [data-ui='card-preview-meta'] > [data-name='year'] {
+  color: #46d369;
+  font-weight: 700;
+}
+html:not([data-tv]) [data-ui='card-preview-meta'] > [data-name='rating']::before {
+  /* keep bullet outside the rating box */
+  position: absolute;
+  right: calc(100% + 0.6rem);
+  margin: 0 !important;
+}
+html:not([data-tv]) [data-ui='card-preview-meta'] > [data-name='rating'] {
+  position: relative;
+  margin-inline-start: 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  padding: 0 0.35em;
+  border-radius: 2px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+html:not([data-tv]) [data-ui='card-preview-genres'] {
+  font-size: 0.85rem !important;
+  color: #fff !important;
+}
+html:not([data-tv]) [data-ui='card-preview-overview'] {
+  font-size: 0.8rem !important;
+  color: #b3b3b3 !important;
+}
+
+
+/* =====================================================================
+   PLAYER ON PHONE AND TABLET (touch) like the Netflix app:
+   title at bottom-left, time right of seek bar,
+   labeled action buttons (Episodes, Versions, Audio, Subtitles)
+   ===================================================================== */
+@media (pointer: coarse) {
+  html:not([data-tv]) [data-ui='player-bottom-bar']:has(> [data-ui='seek-bar']) {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    align-items: center;
+    padding: 3rem max(1.5rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left)) !important;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > [data-ui='seek-bar'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] > [data-ui='player-info'] {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 !important;
+  }
+  html:not([data-tv]) [data-ui='player-info'] > :not([data-ui='player-time']) {
+    display: none;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar']:has(> [data-ui='seek-bar']) > :last-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-end;
+    min-height: var(--control);
+  }
+  html:not([data-tv]) [data-ui='player-controls'] {
+    --control: 2.9rem;
+    --icon: 1.6rem;
+  }
+  html:not([data-tv]) [data-ui='seek-bar-thumb'] {
+    width: 1.1rem !important;
+    height: 1.1rem !important;
+  }
+  /* Title at bottom-left on a single line */
+  html:not([data-tv]) [data-ui='player-title'] {
+    position: fixed;
+    left: max(1.5rem, env(safe-area-inset-left));
+    bottom: calc(0.6rem + env(safe-area-inset-bottom) + var(--control) / 2);
+    transform: translateY(50%);
+    max-width: 45vw;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    z-index: 30;
+    pointer-events: none;
+  }
+  html:not([data-tv]) [data-ui='player-title'] [data-name='name'] {
+    flex: none;
+    max-width: 60%;
+    font-size: 1.05rem !important;
+  }
+  html:not([data-tv]) [data-ui='player-title'] [data-name='detail'] {
+    min-width: 0;
+    font-size: 0.9rem !important;
+    color: #bdbdbd !important;
+  }
+  /* Center controls: prominent pause, subtler prev/next */
+  html:not([data-tv]) [data-ui='player-middle'] {
+    gap: clamp(2rem, 9vw, 6rem) !important;
+  }
+  html:not([data-tv]) [data-ui='player-middle-button'] {
+    background: transparent !important;
+    color: #fff !important;
+  }
+  /* Hide previous/next episode buttons in center */
+  html:not([data-tv]) [data-ui='player-middle-button']:is([data-name='previous'], [data-name='next']) {
+    display: none !important;
+  }
+}
+/* When enough horizontal space exists (landscape phone, tablet), show
+   labels on bottom bar buttons like Netflix */
+@media (pointer: coarse) and (min-width: 700px) {
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button']:is([data-name='episodes'], [data-name='versions'], [data-name='audio'], [data-name='subtitles']) {
+    width: auto !important;
+    padding-inline: 0.7rem !important;
+    gap: 0.55rem;
+    display: inline-flex !important;
+    align-items: center;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button']:is([data-name='episodes'], [data-name='versions'], [data-name='audio'], [data-name='subtitles'])::after {
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='episodes']::after { content: 'Episodes'; }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='versions']::after { content: 'Versions'; }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='audio']::after { content: 'Audio'; }
+  html:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='subtitles']::after { content: 'Subtitles'; }
+  html[lang^='it']:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='episodes']::after { content: 'Episodi'; }
+  html[lang^='it']:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='versions']::after { content: 'Versioni'; }
+  html[lang^='it']:not([data-tv]) [data-ui='player-bottom-bar'] [data-ui='player-button'][data-name='subtitles']::after { content: 'Sottotitoli'; }
+}
+
+
+/* =====================================================================
+   PHONE HOME like the Netflix mobile app: rounded card hero,
+   centered logo and metadata, two side-by-side buttons
+   ===================================================================== */
+@media (max-width: 1023px) {
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) {
+    margin: calc(env(safe-area-inset-top) + 1rem) 1.1rem 1.25rem !important;
+    width: calc(100% - 2.2rem) !important;
+    height: min(118vw, 32rem) !important;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.95);
+    isolation: isolate;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] {
+    text-align: center;
+    padding: 0 1rem 1.1rem !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-content'] > * {
+    margin: 0 !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-logo'] {
+    max-height: 5.5rem !important;
+    max-width: 80% !important;
+    margin-inline: auto !important;
+    object-position: center !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-overview'] {
+    display: none !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-meta'] {
+    justify-content: center;
+    font-size: 0.85rem !important;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-actions'] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-action'] {
+    width: 100% !important;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='hero']:not([data-follow]) [data-ui='hero-action']:nth-child(n+3) {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   PAUSE SCREEN ON SHORT VIEWPORTS (landscape phone)
+   ===================================================================== */
+html:not([lang^='it']):not([data-tv]) [data-ui='pause-screen'] > div:last-child::before {
+  content: "You're watching";
+}
+@media (max-height: 640px) {
+  html:not([data-tv]) [data-ui='pause-screen'] > div:last-child {
+    max-width: min(34rem, 60vw) !important;
+  }
+  html:not([data-tv]) [data-ui='pause-screen'] > div:last-child::before {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+  html:not([data-tv]) [data-ui='pause-logo'] {
+    max-height: 18vh !important;
+    max-width: min(100%, 16rem) !important;
+  }
+  html:not([data-tv]) [data-ui='pause-episode'] {
+    font-size: 0.95rem;
+  }
+  html:not([data-tv]) [data-ui='pause-episode-title'] {
+    font-size: 1.1rem !important;
+  }
+  html:not([data-tv]) [data-ui='pause-overview'] {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5 !important;
+    line-clamp: 5 !important;
+    overflow: hidden !important;
+  }
+}
+
+
+/* =====================================================================
+   "MORE LIKE THIS" GRID inside the title modal
+   ===================================================================== */
+@media (min-width: 1024px) {
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] .UI-Carousel__innerContent {
+    flex-wrap: wrap;
+    row-gap: 1.4rem;
+    transform: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] [data-ui='media-row-item'] {
+    flex: 0 0 25% !important;
+  }
+  /* prevent clipping scaled covers on hover */
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] .UI-Carousel__content {
+    overflow: visible !important;
+  }
+  /* cap at 3 rows of 4, and hide incomplete trailing row */
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] [data-ui='media-row-item']:nth-child(n+13),
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] [data-ui='media-row-item']:nth-child(4n+1):nth-child(n+5):nth-last-child(-n+3),
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] [data-ui='media-row-item']:nth-child(4n+1):nth-child(n+5):nth-last-child(-n+3) ~ * {
+    display: none !important;
+  }
+  html:not([data-tv]) [data-ui='item-page'] [data-row='similar'] .UI-Carousel__root > div:not(.UI-Carousel__content) > div:last-child > :not([data-ui='media-row-action']) {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   ▶ PLAY ICON ON EPISODE THUMBNAILS on hover
+   ===================================================================== */
+html:not([data-tv]) [data-ui='episode-card'] > :first-child {
+  position: relative;
+}
+html:not([data-tv]) [data-ui='episode-card'] > :first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgb(0 0 0 / 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") 58% 50% / 55% no-repeat;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+html:not([data-tv]) [data-ui='episode-card']:is(:hover, :focus-within) > :first-child::after {
+  opacity: 1;
+}
+
+
+/* =====================================================================
+   1.4.0 – "TOP 10" BADGE on posters in Top 10 rows
+   (follows the --nfx-top10-rows switch)
+   ===================================================================== */
+@container style(--nfx-top10-rows: 1) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(1 of [data-row^='view:']) [data-ui='poster-card-image']::after {
+    content: 'TOP\A 10';
+    white-space: pre;
+    position: absolute;
+    top: 0;
+    right: 0.5rem;
+    z-index: 2;
+    padding: 0.3em 0.3em 0.25em;
+    background: var(--nfx-red);
+    color: #fff;
+    font-size: clamp(0.55rem, 0.7vw, 0.8rem);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: 0.02em;
+    border-radius: 0 0 3px 3px;
+    pointer-events: none;
+  }
+}
+@container style(--nfx-top10-rows: 2) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) [data-ui='poster-card-image']::after {
+    content: 'TOP\A 10';
+    white-space: pre;
+    position: absolute;
+    top: 0;
+    right: 0.5rem;
+    z-index: 2;
+    padding: 0.3em 0.3em 0.25em;
+    background: var(--nfx-red);
+    color: #fff;
+    font-size: clamp(0.55rem, 0.7vw, 0.8rem);
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: 0.02em;
+    border-radius: 0 0 3px 3px;
+    pointer-events: none;
+  }
+}
+
+
+
+/* =====================================================================
+   1.4.0 – "CONTINUE WATCHING" AND "UPCOMING" SIDE BY SIDE
+   on the same band, half width each (desktop and tablet)
+   ===================================================================== */
+@media (min-width: 900px) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) {
+    flex-flow: row wrap;
+    column-gap: 2.5rem;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > * {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) {
+    flex: 1 1 0;
+    margin-top: 0 !important; /* align both rows at the same vertical height */
+  }
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) [data-ui='media-row-item'] {
+    flex-basis: calc(100% / (var(--nfx-wides) / 2)) !important;
+  }
+}
