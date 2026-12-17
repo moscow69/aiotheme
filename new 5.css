@@ -1184,7 +1184,6 @@ html:not([data-tv]) [data-ui='player-time'] > span {
 html:not([data-tv]) [data-ui='player-cover'] {
   background: #000 !important;
 }
-html:not([data-tv]) [data-ui='player-cover-image'],
 html:not([data-tv]) [data-ui='player-cover-logo'],
 html:not([data-tv]) [data-ui='player-cover-title'],
 html:not([data-tv]) [data-ui='player-cover-detail'],
