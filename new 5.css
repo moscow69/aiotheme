@@ -35,8 +35,7 @@
   /* Items per row (lower = larger covers) */
   --nfx-posters: 3.1;   /* phone */
   --nfx-wides: 1.28;
-  --nfx-wide-gap: 6%;   /* space between wide cards, as a share of one card (5% to 7%) */
-  --nfx-band-gap: 3rem; /* space between Continue Watching and Upcoming */
+  --nfx-band-gap: 2.5rem; /* space between Continue Watching and Upcoming (theme default) */
   
   /* Buttons: 4px = Netflix, 9999px = pills */
   --nfx-btn-radius: 4px;
@@ -2096,11 +2095,9 @@ html:not([data-tv]) [data-ui='episode-card']:is(:hover, :focus-within) > :first-
   /* Continue Watching cards match the size of wide cards in other rows */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up']) [data-ui='media-row-item'] {
     flex: 0 0 calc((100% + var(--nfx-band-gap)) / (var(--nfx-wides) - 1)) !important;
-    padding-inline-end: calc(var(--nfx-wide-gap) / (var(--nfx-wides) - 1)) !important;
   }
   /* Upcoming: one card at a time, reaching the right edge */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > [data-row='upcoming'] [data-ui='media-row-item'] {
     flex: 0 0 100% !important;
-    padding-inline-end: 0 !important;
   }
 }
