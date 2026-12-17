@@ -388,6 +388,27 @@ html:not([data-tv]) [data-ui='hero-dots'] {
 }
 
 /* =====================================================================
+   HERO IN "FOLLOWS SELECTED CARD IN THE CORNER" MODE
+   Starts the hero below the top bar (and its blur and vignette) and
+   keeps the logo smaller. Normal hero is untouched.
+   ===================================================================== */
+html:not([data-tv]) {
+  --nfx-follow-offset: 1.5rem; /* extra space under the top bar and its vignette */
+}
+@media (min-width: 1024px) {
+  /* Whole hero lower. Above it you see the page's own coloured gradient,
+     not black. */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'][data-follow] {
+    margin-top: calc(var(--top-bar, 4.5rem) + var(--nfx-follow-offset)) !important;
+  }
+  /* Smaller logo */
+  html:not([data-tv])[data-nav='top'] [data-ui='hero'][data-follow] [data-ui='hero-logo'] {
+    width: clamp(10rem, 18vw, 26rem) !important;
+    max-height: 18vh !important;
+  }
+}
+
+/* =====================================================================
    HOME: top two catalog rows first, then "Continue Watching" and "Upcoming"
    ===================================================================== */
 @media all {
