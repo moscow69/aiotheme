@@ -33,9 +33,10 @@
   --nfx-text-dim: #b3b3b3;
 
   /* Items per row (lower = larger covers) */
-  --nfx-posters: 3.5;   /* phone */
-  --nfx-wides: 2.1;
-
+  --nfx-posters: 3.1;   /* phone */
+  --nfx-wides: 1.28;
+  --nfx-wide-gap: 6%;   /* space between wide cards, as a share of one card (5% to 7%) */
+  
   /* Buttons: 4px = Netflix, 9999px = pills */
   --nfx-btn-radius: 4px;
   --nfx-card-radius: 6px;
@@ -82,11 +83,11 @@
   --radius: 6px;
   --radius-md: 6px;
 }
-@media (min-width: 640px)  { html:not([data-tv]) { --nfx-posters: 5.7; --nfx-wides: 3.1; } }
-@media (min-width: 1024px) { html:not([data-tv]) { --nfx-posters: 7.1; --nfx-wides: 5.7; } }
-@media (min-width: 1400px) { html:not([data-tv]) { --nfx-posters: 8.4; --nfx-wides: 7.1; } }
-@media (min-width: 2000px) { html:not([data-tv]) { --nfx-posters: 9.7; --nfx-wides: 8.4; } }
-html[data-tv] { --nfx-posters: 9.7; --nfx-wides: 5.7; }
+@media (min-width: 640px)  { html:not([data-tv]) { --nfx-posters: 5.1; --nfx-wides: 1.84; } }
+@media (min-width: 1024px) { html:not([data-tv]) { --nfx-posters: 6.2; --nfx-wides: 3.44; } }
+@media (min-width: 1400px) { html:not([data-tv]) { --nfx-posters: 7.4; --nfx-wides: 4.24; } }
+@media (min-width: 2000px) { html:not([data-tv]) { --nfx-posters: 8.6; --nfx-wides: 5.04; } }
+html[data-tv] { --nfx-posters: 8.6; --nfx-wides: 3.44; }
 
 /* White focus ring, like Netflix */
 html:not([data-tv]),
@@ -503,6 +504,10 @@ html:not([data-tv]) [data-ui='hero-dots'] {
 /* =====================================================================
    ROWS AND COVERS: fewer items per row, larger size
    ===================================================================== */
+   /* Even spacing between wide cards on the home page */
+html:not([data-tv]) [data-page='home'] [data-ui='media-row'][data-shape='wide'] [data-ui='media-row-item'] {
+  padding-inline: 0 calc(var(--nfx-wide-gap) / var(--nfx-wides)) !important;
+}
 html:not([data-tv]) [data-ui='media-row'][data-shape='poster'] [data-ui='media-row-item'] {
   flex: 0 0 calc(100% / var(--nfx-posters)) !important;
   max-width: none !important;
@@ -2061,23 +2066,38 @@ html:not([data-tv]) [data-ui='episode-card']:is(:hover, :focus-within) > :first-
 
 
 /* =====================================================================
-   1.4.0 – "CONTINUE WATCHING" AND "UPCOMING" SIDE BY SIDE
-   on the same band, half width each (desktop and tablet)
+   "CONTINUE WATCHING" AND "UPCOMING" ON ONE BAND
+   Upcoming gets exactly one card's width at the far right. Continue
+   Watching takes the rest and scrolls. Extra Upcoming items scroll too.
    ===================================================================== */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) {
     flex-flow: row wrap;
-    column-gap: 2.5rem;
+    column-gap: 0;
   }
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > * {
     flex: 0 0 100%;
     min-width: 0;
   }
-  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) {
-    flex: 1 1 0;
-    margin-top: 0 !important; /* align both rows at the same vertical height */
+  /* Upcoming: one card wide (the 1px keeps both rows on the same line) */
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > [data-row='upcoming'] {
+    flex: 0 0 calc(100% / var(--nfx-wides) - 1px);
+    margin-top: 0 !important;
   }
-  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) [data-ui='media-row-item'] {
-    flex-basis: calc(100% / (var(--nfx-wides) / 2)) !important;
+  /* Continue Watching: everything left over */
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up']) {
+    flex: 0 0 calc(100% - 100% / var(--nfx-wides));
+    margin-top: 0 !important;
+  }
+  /* Cards in Continue Watching match the size of cards in other rows */
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up']) [data-ui='media-row-item'] {
+    flex: 0 0 calc(100% / (var(--nfx-wides) - 1)) !important;
+    padding-inline: 0 calc(var(--nfx-wide-gap) / (var(--nfx-wides) - 1)) !important;
+  }
+  /* Upcoming: one card at a time, the gap sits on the left so the card
+     reaches the right edge and is separated from Continue Watching */
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > [data-row='upcoming'] [data-ui='media-row-item'] {
+    flex: 0 0 100% !important;
+    padding-inline: var(--nfx-wide-gap) 0 !important;
   }
 }
