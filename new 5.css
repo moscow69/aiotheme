@@ -33,8 +33,8 @@
   --nfx-text-dim: #b3b3b3;
 
   /* Items per row (lower = larger covers) */
-  --nfx-posters: 5.2;   /* phone */
-  --nfx-wides: 3.2;
+  --nfx-posters: 10.4;   /* phone */
+  --nfx-wides: 6.4;
 
   /* Buttons: 4px = Netflix, 9999px = pills */
   --nfx-btn-radius: 4px;
