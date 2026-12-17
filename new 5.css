@@ -414,7 +414,8 @@ html:not([data-tv]) {
 }
 
 /* =====================================================================
-   HOME: top two catalog rows first, then "Continue Watching" and "Upcoming"
+   HOME: "Continue Watching" and "Upcoming" first, then the top two
+   catalog rows (Top 10), then everything else
    ===================================================================== */
 @media all {
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] {
@@ -426,13 +427,13 @@ html:not([data-tv]) {
     order: 4;
     margin-top: 0 !important;
   }
-  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) {
     order: 1;
   }
-  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :is([data-row='resume'], [data-row='next-up'], [data-row='upcoming']) {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > [data-row='live'] {
     order: 2;
   }
-  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > [data-row='live'] {
+  html:not([data-tv]) [data-page='home'] [data-ui='home-rows'] > :nth-child(-n+2 of [data-row^='view:']) {
     order: 3;
   }
 }
