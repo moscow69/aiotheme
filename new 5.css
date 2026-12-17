@@ -355,7 +355,7 @@ html:not([data-tv]) [data-ui='page-background'] {
     font-size: 1.5em;
   }
   /* First row overlaps the bottom of the hero */
-  html:not([data-tv])[data-nav='top'] [data-ui='hero'] ~ [data-ui='home-rows'] {
+  html:not([data-tv])[data-nav='top'] [data-ui='hero']:not([data-follow]) ~ [data-ui='home-rows'] {
     margin-top: calc(-1 * var(--nfx-rows-overlap));
     padding-top: 0 !important;
   }
@@ -443,7 +443,7 @@ html:not([data-tv]) [data-ui='hero-dots'] {
    ===================================================================== */
 @media (hover: hover) and (min-width: 1024px) {
   /* Entire hero is clickable: opens modal like "More info" */
-  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info']::after {
+  html:not([data-tv]) [data-ui='hero']:not([data-follow]) [data-ui='hero-action'][data-name='info']::after {
     content: '';
     position: absolute;
     top: -200vh;
@@ -451,11 +451,11 @@ html:not([data-tv]) [data-ui='hero-dots'] {
     left: -20rem;
     right: -400vw;
   }
-  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='play'] {
+  html:not([data-tv]) [data-ui='hero']:not([data-follow]) [data-ui='hero-action'][data-name='play'] {
     position: relative;
     z-index: 1;
   }
-  html:not([data-tv]) [data-ui='hero'] [data-ui='hero-action'][data-name='info'] {
+  html:not([data-tv]) [data-ui='hero']:not([data-follow]) [data-ui='hero-action'][data-name='info'] {
     position: static !important;
   }
   /* "More info" covers the whole hero, so its button color stays fixed;
