@@ -395,14 +395,14 @@ html:not([data-tv]) [data-ui='hero-dots'] {
    Normal hero is untouched, and the hero is not moved.
    ===================================================================== */
 html:not([data-tv]) {
-  --nfx-follow-logo-w: 22rem; /* widest a logo may be (also capped by the text column) */
-  --nfx-follow-logo-h: 24vh;  /* tallest a logo may be: raise to use more headroom */
+  --nfx-follow-logo-w: 22rem; /* widest a logo may be */
+  --nfx-follow-logo-h: 14vh;  /* tallest a logo may be (lower = more room under the top bar) */
 }
 @media (min-width: 1024px) {
-  html:not([data-tv])[data-nav='top'] [data-ui='hero'][data-follow] [data-ui='hero-logo'] {
-    width: min(var(--nfx-follow-logo-w), 100%) !important;
-    height: var(--nfx-follow-logo-h) !important;
-    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(var(--nfx-follow-logo-w), 100%) !important;
+    max-height: var(--nfx-follow-logo-h) !important;
     max-height: none !important;
     object-fit: contain;
     object-position: left bottom;
