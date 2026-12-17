@@ -33,8 +33,8 @@
   --nfx-text-dim: #b3b3b3;
 
   /* Items per row (lower = larger covers) */
-  --nfx-posters: 5.2;   /* phone */
-  --nfx-wides: 3.2;
+  --nfx-posters: 3.5;   /* phone */
+  --nfx-wides: 2.1;
 
   /* Buttons: 4px = Netflix, 9999px = pills */
   --nfx-btn-radius: 4px;
@@ -82,11 +82,11 @@
   --radius: 6px;
   --radius-md: 6px;
 }
-@media (min-width: 640px)  { html:not([data-tv]) { --nfx-posters: 8.6;  --nfx-wides: 4.6; } }
-@media (min-width: 1024px) { html:not([data-tv]) { --nfx-posters: 10.6; --nfx-wides: 8.6; } }
-@media (min-width: 1400px) { html:not([data-tv]) { --nfx-posters: 12.6; --nfx-wides: 10.6; } }
-@media (min-width: 2000px) { html:not([data-tv]) { --nfx-posters: 14.6; --nfx-wides: 12.6; } }
-html[data-tv] { --nfx-posters: 14.6; --nfx-wides: 8.6; }
+@media (min-width: 640px)  { html:not([data-tv]) { --nfx-posters: 5.7; --nfx-wides: 3.1; } }
+@media (min-width: 1024px) { html:not([data-tv]) { --nfx-posters: 7.1; --nfx-wides: 5.7; } }
+@media (min-width: 1400px) { html:not([data-tv]) { --nfx-posters: 8.4; --nfx-wides: 7.1; } }
+@media (min-width: 2000px) { html:not([data-tv]) { --nfx-posters: 9.7; --nfx-wides: 8.4; } }
+html[data-tv] { --nfx-posters: 9.7; --nfx-wides: 5.7; }
 
 /* White focus ring, like Netflix */
 html:not([data-tv]),
