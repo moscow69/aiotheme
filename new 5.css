@@ -1556,26 +1556,7 @@ html:not([data-tv]) [data-ui='top-menu'] span.block + span.block {
   display: none !important;
 }
 
-/* =====================================================================
-   TOP BAR: scroll-driven top vignette (instead of solid dark bar)
-   ===================================================================== */
-@supports (animation-timeline: scroll()) {
-  html:not([data-tv]) [data-ui='top-tabs'][data-style='bar'] > :is(.glass-surface, *) {
-    animation: nfx-bar-vignette linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 14rem;
-  }
-}
-@keyframes nfx-bar-vignette {
-  from {
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0));
-    box-shadow: none;
-  }
-  to {
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.96), rgb(0 0 0 / 0.45) 65%, rgb(0 0 0 / 0));
-    box-shadow: none;
-  }
-}
+
 
 /* =====================================================================
    SEARCH like Netflix: large input and grid results
