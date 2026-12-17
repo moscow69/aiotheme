@@ -36,6 +36,7 @@
   --nfx-posters: 3.1;   /* phone */
   --nfx-wides: 1.28;
   --nfx-wide-gap: 6%;   /* space between wide cards, as a share of one card (5% to 7%) */
+  --nfx-band-gap: 3rem; /* space between Continue Watching and Upcoming */
   
   /* Buttons: 4px = Netflix, 9999px = pills */
   --nfx-btn-radius: 4px;
@@ -504,9 +505,10 @@ html:not([data-tv]) [data-ui='hero-dots'] {
 /* =====================================================================
    ROWS AND COVERS: fewer items per row, larger size
    ===================================================================== */
-   /* Even spacing between wide cards on the home page */
+/* Even spacing between wide cards on the home page (right side only,
+   the app's own left padding stays so rows line up) */
 html:not([data-tv]) [data-page='home'] [data-ui='media-row'][data-shape='wide'] [data-ui='media-row-item'] {
-  padding-inline: 0 calc(var(--nfx-wide-gap) / var(--nfx-wides)) !important;
+  padding-inline-end: calc(var(--nfx-wide-gap) / var(--nfx-wides)) !important;
 }
 html:not([data-tv]) [data-ui='media-row'][data-shape='poster'] [data-ui='media-row-item'] {
   flex: 0 0 calc(100% / var(--nfx-posters)) !important;
@@ -2066,14 +2068,16 @@ html:not([data-tv]) [data-ui='episode-card']:is(:hover, :focus-within) > :first-
 
 
 /* =====================================================================
-   "CONTINUE WATCHING" AND "UPCOMING" ON ONE BAND
-   Upcoming gets exactly one card's width at the far right. Continue
-   Watching takes the rest and scrolls. Extra Upcoming items scroll too.
+   1.4.0 – "CONTINUE WATCHING" AND "UPCOMING" ON ONE BAND
+   (desktop and wide tablet)
+   Upcoming gets exactly one wide card at the far right. Continue Watching
+   takes the rest of the width and scrolls. Extra Upcoming items scroll too.
+   Below 1024px the rows simply stack.
    ===================================================================== */
 @media (min-width: 1024px) {
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) {
     flex-flow: row wrap;
-    column-gap: 0;
+    column-gap: var(--nfx-band-gap);
   }
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > * {
     flex: 0 0 100%;
@@ -2084,20 +2088,19 @@ html:not([data-tv]) [data-ui='episode-card']:is(:hover, :focus-within) > :first-
     flex: 0 0 calc(100% / var(--nfx-wides) - 1px);
     margin-top: 0 !important;
   }
-  /* Continue Watching: everything left over */
+  /* Continue Watching: everything left over, after the gap; scrolls as usual */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up']) {
-    flex: 0 0 calc(100% - 100% / var(--nfx-wides));
+    flex: 0 0 calc(100% - 100% / var(--nfx-wides) - var(--nfx-band-gap));
     margin-top: 0 !important;
   }
-  /* Cards in Continue Watching match the size of cards in other rows */
+  /* Continue Watching cards match the size of wide cards in other rows */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > :is([data-row='resume'], [data-row='next-up']) [data-ui='media-row-item'] {
-    flex: 0 0 calc(100% / (var(--nfx-wides) - 1)) !important;
-    padding-inline: 0 calc(var(--nfx-wide-gap) / (var(--nfx-wides) - 1)) !important;
+    flex: 0 0 calc((100% + var(--nfx-band-gap)) / (var(--nfx-wides) - 1)) !important;
+    padding-inline-end: calc(var(--nfx-wide-gap) / (var(--nfx-wides) - 1)) !important;
   }
-  /* Upcoming: one card at a time, the gap sits on the left so the card
-     reaches the right edge and is separated from Continue Watching */
+  /* Upcoming: one card at a time, reaching the right edge */
   html:not([data-tv]) [data-page='home'] [data-ui='home-rows']:has(> :is([data-row='resume'], [data-row='next-up']):not([hidden])):has(> [data-row='upcoming']:not([hidden])) > [data-row='upcoming'] [data-ui='media-row-item'] {
     flex: 0 0 100% !important;
-    padding-inline: var(--nfx-wide-gap) 0 !important;
+    padding-inline-end: 0 !important;
   }
 }
