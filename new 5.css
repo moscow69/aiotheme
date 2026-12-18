@@ -1186,8 +1186,6 @@ html:not([data-tv]) [data-ui='player-cover'] {
   background: #000 !important;
 }
 html:not([data-tv]) [data-ui='player-cover-logo'],
-html:not([data-tv]) [data-ui='player-cover-title'],
-html:not([data-tv]) [data-ui='player-cover-detail'],
 html:not([data-tv]) [data-ui='player-cover-bar'],
 html:not([data-tv]) [data-ui='player-cover-status'] {
   display: none !important;
