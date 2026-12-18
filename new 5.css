@@ -1185,14 +1185,31 @@ html:not([data-tv]) [data-ui='player-time'] > span {
 html:not([data-tv]) [data-ui='player-cover'] {
   background: #000 !important;
 }
-html:not([data-tv]) [data-ui='player-cover-logo'],
 html:not([data-tv]) [data-ui='player-cover-bar'],
 html:not([data-tv]) [data-ui='player-cover-status'] {
   display: none !important;
 }
-/* Title and episode line, centred under the spinner.
-   The spinner is 4rem tall and centred at 50%, so its bottom edge is
-   50% + 2rem; the text starts 1.5rem below that. */
+
+/* Title: the logo, or the title text when there is no logo.
+   Both start in the same spot under the spinner (spinner bottom edge
+   = 50% + 2rem, so 1.5rem of space). */
+html:not([data-tv]) [data-ui='player-cover'] [data-ui='player-cover-logo'] {
+  display: block !important;
+  position: fixed !important;
+  top: calc(50vh + 3.5rem) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(24rem, 80vw) !important;
+  height: 4.5rem !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  z-index: 1;
+}
 html:not([data-tv]) [data-ui='player-cover'] :is([data-ui='player-cover-title'], [data-ui='player-cover-detail']) {
   position: fixed !important;
   left: 0 !important;
@@ -1216,11 +1233,17 @@ html:not([data-tv]) [data-ui='player-cover'] [data-ui='player-cover-title'] {
   font-weight: 700 !important;
   color: #fff !important;
 }
+
+/* Episode line: under the logo (4.5rem box + 0.5rem gap) */
 html:not([data-tv]) [data-ui='player-cover'] [data-ui='player-cover-detail'] {
-  top: calc(50vh + 3.5rem + 2.1rem) !important;
+  top: calc(50vh + 3.5rem + 5rem) !important;
   font-size: 1.05rem !important;
   line-height: 1.3 !important;
   color: var(--nfx-text-dim) !important;
+}
+/* No logo, so the title is one line of text: bring the episode line closer */
+html:not([data-tv]) [data-ui='player-cover']:not(:has([data-ui='player-cover-logo'])) [data-ui='player-cover-detail'] {
+  top: calc(50vh + 3.5rem + 2.1rem) !important;
 }
 html:not([data-tv]) [data-ui='player-cover']::after {
   content: '';
