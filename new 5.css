@@ -1190,6 +1190,10 @@ html:not([data-tv]) [data-ui='player-cover-bar'],
 html:not([data-tv]) [data-ui='player-cover-status'] {
   display: none !important;
 }
+html:not([data-tv]) [data-ui='player-cover-title']
+html:not([data-tv]) [data-ui='player-cover-details'] {
+   top: 42%;
+}
 html:not([data-tv]) [data-ui='player-cover']::after {
   content: '';
   position: absolute;
